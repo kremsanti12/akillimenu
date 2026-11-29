@@ -1,0 +1,1571 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Akıllı Menü — Akıllı Menü ve Sipariş</title>
+<style>
+ :root{--green:#71806a;--dark:#49362c;--bg:#f7f3ed;--text:#352c26;--muted:#82776d;--line:#e9dfd4;--gold:#c77a45;--cream:#fffaf2;--shadow:0 14px 38px #49342612}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Arial,sans-serif;line-height:1.5}
+button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}
+header{background:linear-gradient(120deg,#49362c 0%,#6b4a38 58%,#8a6349 100%);color:#fff;padding:25px 16px 27px;border-radius:0 0 30px 30px;box-shadow:0 10px 30px #49342620}
+.wrap{max-width:1120px;margin:auto}.logo{font-size:32px;font-weight:850;letter-spacing:-1.2px}.logo span{color:#e5a36f}header p{margin:5px 0;color:#eee2d6}.steps{display:flex;gap:7px;margin-top:18px}.step{flex:1;text-align:center;padding:8px 3px;border-radius:10px;background:#ffffff19;color:#e2eee8;font-size:12px}.step.active{background:#f6e4d5;color:#60412f;font-weight:800}
+main{max-width:1120px;margin:22px auto;padding:0 15px 40px}.card{background:#fff;border:1px solid var(--line);border-radius:19px;padding:20px;margin-bottom:16px;box-shadow:var(--shadow)}
+h2{font-size:23px;margin:0 0 12px;letter-spacing:-.4px}h3{font-size:18px}.muted{color:var(--muted)}.btn{background:#b96f3f;color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:750;box-shadow:0 4px 12px #b96f3f25}.btn.secondary{background:#eee8df;color:#594332;box-shadow:none}.btn.outline{background:#fff;color:#79543d;border:1px solid #d8c5b2;box-shadow:none}.full{width:100%}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.actions .btn{flex:1}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.food{background:#fff;border:1px solid var(--line);border-radius:17px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 5px 18px #183b3009}.visual{height:112px;display:grid;place-items:center;background:linear-gradient(135deg,#f5ece2,#eadbca);font-size:53px}.foodbody{padding:14px;display:flex;flex-direction:column;flex:1}.foodname{font-size:16px;font-weight:850}.fooddesc{font-size:13px;color:var(--muted);min-height:38px}.nutrients{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:12px 0}.nut,.metric{background:#eef1e9;border-radius:11px;padding:10px}.nut{font-size:12px}.nut strong{display:block;font-size:16px}.metric strong{display:block;font-size:21px}.foodbottom{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto}.price{font-size:20px;font-weight:850;color:#a96339}
+.menu-layout{display:grid;grid-template-columns:185px minmax(0,1fr);gap:16px;align-items:start}.category-rail{position:sticky;top:12px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:9px;display:flex;flex-direction:column;gap:5px;max-height:calc(100vh - 24px);overflow:auto}.category-rail .chip{text-align:left;border:0;background:transparent;border-radius:10px;padding:11px 10px;color:#66745f}.category-rail .chip.active{background:#e9eee5;color:#52664e;font-weight:800}.menu-main{min-width:0}.menu-toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.cart-pill{background:#66765f;color:#fff;border:0;border-radius:999px;padding:10px 15px;font-weight:800}.cart-box{border:1px solid #e3d4c5;background:#fbf7f0;border-radius:14px;padding:14px;margin:12px 0}.cart-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.cart-row:last-child{border-bottom:0}.cart-actions{display:flex;gap:6px;align-items:center}.mini{padding:5px 10px;border:1px solid var(--line);background:white;border-radius:8px}.filters{display:flex;gap:7px;overflow-x:auto;padding:3px 0 12px}.chip{white-space:nowrap;background:white;border:1px solid var(--line);border-radius:25px;padding:9px 13px}
+input:not([type=checkbox]),select{width:100%;padding:12px;border:1px solid #cbd5d1;border-radius:11px;background:#fff;color:var(--text)}label{display:block;font-weight:650;margin-bottom:6px}.field{margin-bottom:15px}.check{display:flex;gap:9px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:11px;margin-bottom:7px;font-weight:500;cursor:pointer}.check input{accent-color:#71806a;margin-top:5px}.notice{background:#f0f5f7;border:1px solid #d5e2e8;padding:14px;border-radius:12px;margin:12px 0}.notice.warn{background:#fff8e9;border-color:#f0d69c}.notice.bad{background:#fef1ef;border-color:#edb8b1}.notice.good{background:#eef7ef;border-color:#bdd9c1}.badge{display:inline-block;background:#f6e5d8;color:#995d38;border-radius:20px;padding:5px 10px;font-size:12px;font-weight:750}.alt{border:1px solid var(--line);border-radius:13px;padding:15px;margin:12px 0}.altHead{display:flex;gap:12px;align-items:center}.altEmoji{font-size:38px}.compare{display:grid;grid-template-columns:1fr 1fr;gap:12px}.compare>div{border:1px solid var(--line);border-radius:12px;padding:14px}hr{border:0;border-top:1px solid var(--line);margin:20px 0}#errorBox{display:none}#toast{display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#183039;color:white;padding:13px 18px;border-radius:12px;z-index:100;max-width:90%;text-align:center}footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+
+.confirm-backdrop{position:fixed;inset:0;background:rgba(37,27,21,.58);display:grid;place-items:center;padding:20px;z-index:300;backdrop-filter:blur(4px)}
+.confirm-card{width:min(100%,390px);background:#fffaf5;border:1px solid #e7d8c9;border-radius:22px;padding:28px 24px;box-shadow:0 24px 80px #1e130d45;text-align:center;animation:popIn .18s ease-out}
+.confirm-icon{width:58px;height:58px;margin:0 auto 15px;border-radius:18px;background:#f0e4d8;display:grid;place-items:center;font-size:27px}
+.confirm-card h3{margin:0 0 8px;color:#38291f;font-size:21px}.confirm-card p{margin:0;color:#81766d;line-height:1.55}.confirm-actions{display:flex;gap:10px;margin-top:23px}.confirm-actions button{flex:1;padding:12px;border-radius:12px;font-weight:800;border:0}.confirm-yes{background:#b96f3f;color:#fff}.confirm-no{background:#e9eee5;color:#52664e}
+@keyframes popIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:750px){header{padding:18px 14px 20px}.logo{font-size:28px}.steps{gap:4px}.step{font-size:10px}.menu-layout{grid-template-columns:1fr;gap:10px}.category-rail{position:sticky;top:0;z-index:5;max-height:none;flex-direction:row;overflow-x:auto;border-radius:12px;padding:7px;box-shadow:0 5px 15px #183b3010}.category-rail .chip{white-space:nowrap;text-align:center;padding:9px 12px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}.card{padding:15px}.foodbody{padding:11px}.visual{height:90px;font-size:42px}.foodbottom{flex-wrap:wrap}.foodbottom .btn{width:100%}.compare{grid-template-columns:1fr 1fr}}
+@media(max-width:390px){.grid{grid-template-columns:1fr}.menu-toolbar{align-items:stretch}.cart-pill{width:100%}}
+
+/* AKILLI MENU — MODERN YESIL, BEJ VE KAHVERENGI PALET */
+:root{
+ --green:#536b50; --dark:#304735; --bg:#f5f3ed; --text:#354338;
+ --muted:#788176; --line:#e4e2d8; --gold:#80624d; --cream:#eee9dc;
+ --shadow:0 14px 38px #30473512;
+}
+body{background:#f5f3ed;color:#354338}
+header{background:linear-gradient(118deg,#49362c 0%,#654a39 58%,#80604a 100%);color:#fffaf4}
+.logo span{color:#d9a477}
+header p{color:#f0e5db}
+.step{background:#ffffff20;color:#f1e8df}
+.step.active{background:#e7ecdf;color:#304735}
+.card,.food,.category-rail,.mini{background:#fff;color:#354338;border-color:#e4e2d8}
+.card{box-shadow:0 12px 32px #3047350d}
+.btn{background:#765b49;color:#fff;border:0;box-shadow:0 5px 14px #765b4928}
+.btn:hover{background:#624936}
+.btn.secondary{background:#e7ecdf;color:#435b45;border:1px solid #d6dfd0;box-shadow:none}
+.btn.outline{background:#fff;color:#765b49;border:1px solid #cfc3b8;box-shadow:none}
+.price{color:#536b50}
+.visual{background:linear-gradient(135deg,#f0ede4,#e5e2d6)}
+.nut,.metric{background:#edf1e9;color:#3d5740}
+.category-rail .chip{color:#536b50}
+.category-rail .chip.active{background:#e7ecdf;color:#304735;font-weight:800}
+.cart-pill{background:#536b50;color:#fff}
+.cart-box{border-color:#dfe4d9;background:#f4f6f0}
+.badge{background:#e7ecdf;color:#435b45}
+.notice{background:#f0f3ec;border-color:#dce4d7}
+.notice.warn{background:#f3efe5;border-color:#e4dac4;color:#665943}
+.notice.bad{background:#f3ece9;border-color:#e5d5cc;color:#6b4e43}
+.notice.good{background:#edf2e9;border-color:#d5e1d0;color:#435b45}
+.confirm-backdrop{background:rgba(31,47,34,.58)}
+.confirm-card{background:#fff;border-color:#e4e2d8;color:#354338}
+.confirm-icon{background:#eee9dc}
+.confirm-card h3{color:#304735}
+.confirm-card p{color:#788176}
+.confirm-yes{background:#765b49;color:#fff}
+.confirm-no{background:#e7ecdf;color:#435b45}
+.mini{background:#f7f7f3;border-color:#e4e2d8;color:#435b45}
+input:not([type=checkbox]),select{border-color:#d9ddd4;background:#fff;color:#354338}
+.check{border-color:#e4e2d8;background:#fff;color:#354338}
+.check input{accent-color:#536b50}
+#toast{background:#304735;color:#fff}
+@media(max-width:750px){.category-rail{background:#fff}}
+
+/* SON RENK DUZENI: UST ALAN KAHVERENGI, DIGER TUM VURGULAR YESIL */
+:root{
+ --green:#587653; --dark:#36543a; --bg:#f6f3eb; --text:#344536;
+ --muted:#788477; --line:#e5e4d9; --gold:#a87550; --cream:#f1eee4;
+ --shadow:0 14px 38px #36543a12;
+}
+body{background:linear-gradient(180deg,#fff 0%,#f6f3eb 100%);color:#344536}
+header{background:linear-gradient(118deg,#493329 0%,#654735 58%,#80583f 100%);color:#fff}
+.logo span{color:#d5a17b}
+header p{color:#f1e8df}
+.step{background:#ffffff20;color:#f1e8df}
+.step.active{background:#e8eee3;color:#36543a}
+.card,.food,.category-rail,.mini{background:#fff;color:#344536;border-color:#e5e4d9}
+.card{box-shadow:0 12px 32px #36543a0d}
+.btn{background:#587653;color:#fff;border:0;box-shadow:0 5px 14px #58765328}
+.btn:hover{background:#456343}
+.btn.secondary{background:#e8eee3;color:#456343;border:1px solid #d5e1d0;box-shadow:none}
+.btn.outline{background:#fff;color:#456343;border:1px solid #cbd9c5;box-shadow:none}
+.price{color:#587653}
+.visual{background:linear-gradient(135deg,#f3f4ed,#e7ecdf)}
+.nut,.metric{background:#edf2e9;color:#3d5940}
+.category-rail .chip{color:#587653}
+.category-rail .chip.active{background:#e8eee3;color:#36543a;font-weight:800}
+.cart-pill{background:#587653;color:#fff}
+.cart-box{border-color:#dce5d7;background:#f2f5ef}
+.badge{background:#e8eee3;color:#456343}
+.notice{background:#f0f4ed;border-color:#dce6d8}
+.notice.warn{background:#f3f2e9;border-color:#e2e3d3;color:#59684f}
+.notice.bad{background:#f0eeea;border-color:#dedbd0;color:#5b6254}
+.notice.good{background:#edf3e9;border-color:#d5e2d0;color:#456343}
+.confirm-backdrop{background:rgba(31,47,34,.58)}
+.confirm-card{background:#fff;border-color:#e5e4d9;color:#344536}
+.confirm-icon{background:#e8eee3}
+.confirm-card h3{color:#36543a}
+.confirm-card p{color:#788477}
+.confirm-yes{background:#587653;color:#fff}
+.confirm-no{background:#e8eee3;color:#456343}
+.mini{background:#f7f8f4;border-color:#e5e4d9;color:#456343}
+input:not([type=checkbox]),select{border-color:#d7dfd2;background:#fff;color:#344536}
+.check{border-color:#e5e4d9;background:#fff;color:#344536}
+.check input{accent-color:#587653}
+#toast{background:#36543a;color:#fff}
+@media(max-width:750px){.category-rail{background:#fff}}
+</style>
+</head>
+<body>
+
+<header>
+<div class="wrap">
+  <div class="logo">Akıllı <span>Menü</span></div>
+  <p>Akıllı seçimler. Kolay sipariş. Kişisel yemek deneyimi.</p>
+  <div class="steps">
+    <div class="step active" id="s1">1. Menü</div>
+    <div class="step" id="s2">2. Bilgiler</div>
+    <div class="step" id="s3">3. Analiz</div>
+    <div class="step" id="s4">4. Sipariş</div>
+  </div>
+</div>
+</header>
+
+<main id="app"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<footer>
+  Akıllı Menü • Besin değerleri ve fiyatlar örnektir.<br>
+  Kişisel profil bilgileri sipariş tablosuna gönderilmez. QR kodlar ?masa=4 gibi masa bilgisi taşıyabilir.
+</footer>
+
+<script>
+"use strict";
+
+/* ==================================================
+   GOOGLE E-TABLO BAĞLANTISI
+================================================== */
+
+const ORDER_API =
+"https://script.google.com/macros/s/AKfycbziLKaJ9_Cyzhyo2GzBm9Eh8ePctOUdiqpXUjAB6FWJkCJQLZMJGZFgx8m-AsMUxq98xg/exec";
+
+/* ==================================================
+   60 YEMEKLİ MENÜ
+================================================== */
+
+const RAW=[
+[1,"Klasik Hamburger","burger","🍔",650,32,48,37,8,1050,3,13,260,280,"gluten,milk,egg","meat,burger","Dana köfte, peynir ve sos"],
+[2,"Izgara Tavuk Burger","burger","🍔",420,35,38,14,5,580,5,4,245,270,"gluten,milk","chicken,burger,mild","Izgara tavuk ve yoğurtlu sos"],
+[3,"Marullu Burger","burger","🥬",340,30,12,19,4,420,4,6,250,260,"","meat,burger,mild","Ekmeksiz, marullu burger"],
+[4,"Çift Köfteli Burger","burger","🍔",880,53,55,50,9,1500,3,20,360,390,"gluten,milk,egg","meat,burger","Çift köfte ve peynir"],
+[5,"Hindi Burger","burger","🍔",390,34,39,11,5,490,5,3,260,270,"gluten","burger,mild","Hindi köfte ve sebzeler"],
+[6,"Vegan Nohut Burger","burger","🧆",440,17,62,13,7,490,11,2,240,300,"gluten,sesame","burger,vegetable","Nohut köftesi"],
+
+[7,"Karışık Pizza","pizza","🍕",920,36,95,43,9,1750,5,19,340,400,"gluten,milk","pizza,meat","Sucuk, mantar ve peynir"],
+[8,"Sebzeli İnce Pizza","pizza","🍕",560,23,68,20,7,790,8,7,315,340,"gluten,milk","pizza,vegetable","İnce hamur ve sebzeler"],
+[9,"Tavuklu Hafif Pizza","pizza","🍕",590,39,63,19,6,850,6,6,335,350,"gluten,milk","pizza,chicken","Tavuk ve az peynir"],
+[10,"Margarita Pizza","pizza","🍕",720,28,83,29,8,1150,4,12,290,360,"gluten,milk","pizza,mild","Mozzarella ve fesleğen"],
+[11,"Dört Peynirli Pizza","pizza","🧀",980,42,82,52,6,1620,4,26,370,390,"gluten,milk","pizza","Dört çeşit peynir"],
+[12,"Ton Balıklı Pizza","pizza","🍕",680,38,75,23,6,980,5,8,350,360,"gluten,milk,fish","pizza,fish","Ton balığı ve sebze"],
+
+[13,"Kremalı Tavuklu Makarna","pasta","🍝",850,34,91,39,6,1100,4,18,290,380,"gluten,milk","pasta,chicken","Kremalı tavuklu makarna"],
+[14,"Tam Buğday Tavuklu Makarna","pasta","🍝",570,40,70,14,5,520,10,4,285,350,"gluten,milk","pasta,chicken,mild","Tam tahıllı makarna"],
+[15,"Sebzeli Makarna","pasta","🍝",480,16,75,13,7,390,9,2,250,340,"gluten","pasta,vegetable,mild","Zeytinyağlı sebzeli makarna"],
+[16,"Bolonez Makarna","pasta","🍝",730,37,85,25,8,900,6,9,310,390,"gluten","pasta,meat","Kıymalı domates sos"],
+[17,"Pesto Soslu Makarna","pasta","🍝",760,21,78,39,5,720,5,8,310,350,"gluten,milk,nuts","pasta,vegetable","Fesleğenli pesto sos"],
+[18,"Fırın Makarna","pasta","🧀",790,30,85,34,8,980,5,15,275,360,"gluten,milk,egg","pasta","Peynirli fırın makarna"],
+
+[19,"Izgara Tavuk Tabağı","main","🍗",510,48,46,13,4,450,8,3,310,400,"gluten","chicken,mild","Tavuk, bulgur ve sebze"],
+[20,"Izgara Somon","main","🐟",540,42,29,27,4,380,6,5,440,370,"fish","fish,mild","Somon ve sebze"],
+[21,"Sebzeli Bulgur Kasesi","main","🥗",460,17,72,11,6,310,14,2,240,380,"gluten","vegetable,mild","Bulgur, nohut ve sebze"],
+[22,"Etli Güveç","main","🍲",610,43,30,33,7,680,7,11,390,400,"","meat,mild","Dana eti ve sebzeler"],
+[23,"Izgara Köfte","main","🥩",640,44,34,36,5,880,5,14,350,370,"gluten,egg","meat","Köfte ve garnitür"],
+[24,"Fırında Sebzeli Tavuk","main","🍗",430,45,28,15,6,380,7,3,300,380,"","chicken,vegetable,mild","Fırın tavuk ve sebze"],
+[25,"Et Sote","main","🥘",590,46,23,33,6,730,5,12,390,350,"","meat","Dana eti ve mantar"],
+[26,"Tavuk Şiş","main","🍢",470,47,35,14,5,560,5,3,320,370,"","chicken,mild","Izgara tavuk şiş"],
+[27,"Tavuk Döner Dürüm","main","🌯",730,38,65,34,5,1450,4,9,230,340,"gluten,milk","chicken,spicy","Tavuk döner ve lavaş"],
+[28,"Izgara Tavuk Dürüm","main","🌯",450,37,47,12,4,560,8,3,235,320,"gluten","chicken,mild","Tam tahıllı tavuk dürüm"],
+[29,"Et Döner Porsiyon","main","🥩",780,43,52,42,6,1390,4,16,390,390,"gluten,milk","meat","Et döner ve pilav"],
+[30,"Fırında Levrek","main","🐟",430,41,24,18,4,360,5,4,420,350,"fish","fish,mild","Levrek ve sebze"],
+[31,"Kuru Fasulye Pilav","main","🍛",680,23,106,16,7,790,16,3,230,430,"","vegetable","Fasulye ve pilav"],
+[32,"Nohutlu Sebze Tabağı","main","🥗",420,18,59,12,7,340,15,2,245,390,"","vegetable,mild","Nohut ve sebzeler"],
+[33,"Mantı","main","🥟",690,28,83,27,7,980,4,11,310,350,"gluten,milk,egg","meat,pasta","Yoğurtlu mantı"],
+[34,"Zeytinyağlı Sebze","main","🥦",330,10,37,16,9,300,11,2,230,350,"","vegetable,mild","Mevsim sebzeleri"],
+
+[35,"Patates Kızartması","side","🍟",430,5,52,22,1,650,5,4,130,180,"","vegetable","Kızarmış patates"],
+[36,"Fırın Patates","side","🥔",210,4,39,5,2,190,5,1,120,180,"","vegetable,mild","Fırın patates"],
+[37,"Mevsim Salatası","side","🥗",120,4,15,5,6,120,6,1,135,230,"","vegetable,mild","Taze sebzeler"],
+[38,"Sezar Salata","side","🥗",520,29,28,33,5,900,4,9,290,320,"gluten,milk,egg,fish","chicken,vegetable","Tavuklu Sezar salata"],
+[39,"Yoğurtlu Salata","side","🥒",170,9,15,8,8,220,3,4,150,220,"milk","vegetable,mild","Yoğurt ve salatalık"],
+[40,"Mercimek Çorbası","side","🥣",220,12,32,5,3,570,9,1,120,280,"","vegetable,mild","Mercimek çorbası"],
+[41,"Domates Çorbası","side","🥣",190,6,23,8,10,650,4,4,120,280,"milk,gluten","vegetable","Domates çorbası"],
+[42,"Tavuk Çorbası","side","🍲",230,20,18,8,3,580,2,2,150,300,"gluten","chicken,mild","Tavuklu şehriye çorbası"],
+
+[43,"Çikolatalı Pasta","dessert","🍰",490,7,59,25,41,230,3,14,180,150,"gluten,milk,egg","sweet","Çikolatalı pasta"],
+[44,"Yoğurtlu Meyve Kupası","dessert","🍓",180,10,27,4,19,70,4,2,145,200,"milk","sweet,mild","Yoğurt ve meyve"],
+[45,"Fırın Elma","dessert","🍎",145,1,35,1,26,10,5,0,130,180,"","sweet,mild","Fırın elma"],
+[46,"Sütlaç","dessert","🍮",280,9,45,7,27,110,1,4,150,200,"milk","sweet,mild","Sütlaç"],
+[47,"Baklava","dessert","🥮",530,8,58,30,34,170,3,12,220,140,"gluten,milk,nuts","sweet","Fıstıklı baklava"],
+[48,"Meyve Salatası","dessert","🍇",160,2,38,1,29,10,6,0,145,230,"","sweet,mild","Mevsim meyveleri"],
+[49,"Cheesecake","dessert","🍰",450,8,41,28,29,340,2,16,210,150,"gluten,milk,egg","sweet","Peynirli tatlı"],
+[50,"Bitter Çikolatalı Yoğurt","dessert","🍫",240,12,25,10,17,90,3,5,175,190,"milk","sweet","Yoğurt ve çikolata"],
+
+[51,"Şekerli Gazlı İçecek","drink","🥤",140,0,35,0,35,35,0,0,70,330,"","sweet","Gazlı içecek"],
+[52,"Su","drink","💧",0,0,0,0,0,0,0,0,35,500,"","mild","İçme suyu"],
+[53,"Ayran","drink","🥛",75,5,6,3,6,220,0,2,65,200,"milk","mild","Ayran"],
+[54,"Taze Portakal Suyu","drink","🍊",110,2,25,0,21,2,1,0,110,250,"","sweet","Portakal suyu"],
+[55,"Şekersiz Limonlu Su","drink","🍋",10,0,2,0,1,2,0,0,65,300,"","mild","Limonlu su"],
+[56,"Şekersiz Soğuk Çay","drink","🧊",5,0,1,0,0,5,0,0,85,330,"","mild","Soğuk çay"],
+
+[57,"Sucuklu Kaşarlı Tost","breakfast","🥪",610,25,49,34,4,1400,3,15,190,250,"gluten,milk","meat,spicy","Sucuklu tost"],
+[58,"Tam Tahıllı Peynirli Tost","breakfast","🥪",350,20,40,12,4,460,7,5,175,230,"gluten,milk","vegetable,mild","Peynirli tost"],
+[59,"Menemen","breakfast","🍳",310,17,15,21,8,500,4,5,195,280,"egg","vegetable,mild","Yumurta ve sebze"],
+[60,"Yulaflı Meyve Kasesi","breakfast","🥣",360,13,57,9,19,90,9,2,200,300,"milk,gluten","sweet,mild","Yulaf, yoğurt ve meyve"]
+];
+
+const FOODS=RAW.map(x=>({
+  id:x[0],name:x[1],category:x[2],emoji:x[3],
+  kcal:x[4],protein:x[5],carbs:x[6],fat:x[7],
+  sugar:x[8],sodium:x[9],fiber:x[10],
+  satFat:x[11],price:x[12],grams:x[13],
+  allergens:x[14]?x[14].split(","):[],
+  tags:x[15]?x[15].split(","):[],
+  description:x[16]
+}));
+
+const CATS=[
+["all","Tümü"],["burger","🍔 Burger"],
+["pizza","🍕 Pizza"],["pasta","🍝 Makarna"],
+["main","🍗 Ana yemek"],["side","🥗 Yan ürün"],
+["dessert","🍰 Tatlı"],["drink","🥤 İçecek"],
+["breakfast","🥪 Kahvaltı"]
+];
+
+const CONDITIONS=[
+["diabetes","Diyabet"],
+["hypertension","Yüksek tansiyon"],
+["cardiac","Kalp-damar hastalığı"],
+["cholesterol","Yüksek kolesterol"],
+["reflux","Reflü"],
+["celiac","Çölyak"],
+["kidney","Böbrek hastalığı"]
+];
+
+const ALLERGENS=[
+["gluten","Gluten / buğday"],
+["milk","Süt ürünleri"],
+["egg","Yumurta"],
+["nuts","Sert kabuklu yemiş"],
+["peanut","Yer fıstığı"],
+["soy","Soya"],
+["fish","Balık"],
+["shellfish","Kabuklu deniz ürünleri"],
+["sesame","Susam"]
+];
+
+const TASTES=[
+["meat","Et"],["chicken","Tavuk"],
+["fish","Balık"],["vegetable","Sebze"],
+["pizza","Pizza"],["burger","Burger"],
+["pasta","Makarna"],["sweet","Tatlı"],
+["spicy","Baharatlı"],["mild","Hafif lezzetler"]
+];
+
+function emptyProfile(){
+  return {
+    name:"",age:"",height:"",weight:"",
+    goal:"maintain",activity:"moderate",
+    conditions:[],allergies:[],likes:[]
+  };
+}
+
+let profile=emptyProfile();
+let page=1;
+let category="all";
+let query="";
+let selected=null;
+let chosen=null;
+let ratio=1;
+let quantity=1;
+let analysis=null;
+let alternatives=null;
+let expanded=false;
+let sending=false;
+let pendingOrder=null;
+let orderFinished=false;
+let cart=[];
+let tableNumber=new URLSearchParams(location.search).get("masa")||"1";
+const tableFromQR=new URLSearchParams(location.search).has("masa");
+
+const $=id=>document.getElementById(id);
+
+function food(id){
+  return FOODS.find(f=>f.id===Number(id));
+}
+
+function safe(value){
+  return String(value??"").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",
+    '"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+function fmt(value){
+  return Number(Number(value).toFixed(1));
+}
+
+function money(value){
+  return Number(value).toLocaleString("tr-TR",{
+    style:"currency",currency:"TRY"
+  });
+}
+
+function toast(message){
+  const el=$("toast");
+  el.textContent=message;
+  el.style.display="block";
+  clearTimeout(window.toastTimer);
+  window.toastTimer=setTimeout(()=>{
+    el.style.display="none";
+  },3500);
+}
+
+function getTableLabel(){ return "Masa "+String(tableNumber||"1").slice(0,20); }
+
+function navigate(n){
+  page=n;
+  for(let i=1;i<=4;i++){
+    $("s"+i).classList.toggle("active",i===n);
+  }
+  render();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function render(){
+  if(page===1)renderMenu();
+  if(page===2)renderProfile();
+  if(page===3)renderAnalysis();
+  if(page===4)renderOrder();
+}
+
+/* ==================================================
+   MENÜ
+================================================== */
+
+function renderMenu(){
+  const items=FOODS.filter(f=>(category==="all"||f.category===category)&&
+    (f.name+" "+f.description).toLocaleLowerCase("tr-TR").includes(query.toLocaleLowerCase("tr-TR")));
+  const cartCount=cart.reduce((n,x)=>n+x.qty,0);
+  const cats=[["all","✨ Tümü"],...CATS.map(c=>[c[0],c[1]])];
+  $("app").innerHTML=`
+    <div class="card">
+      <div class="menu-toolbar"><div><span class="badge">Akıllı Menü • ${safe(getTableLabel())}</span><h2 style="margin-top:10px">Bugün ne yemek istersiniz?</h2><p class="muted">Menüyü keşfedin, yemekleri karşılaştırın ve sepetinizi oluşturun.</p></div>
+      <button class="cart-pill" data-action="show-cart">🛒 Sepetim (${cartCount})</button></div>
+      <div class="field"><input id="search" placeholder="Yemek veya içecek ara..." value="${safe(query)}"></div>
+      ${tableFromQR?`<div class="notice good">📍 QR kod ile ${safe(getTableLabel())} tanımlandı.</div>`:`<div class="field"><label for="tableSelect">Masa seçin</label><select id="tableSelect">${Array.from({length:20},(_,i)=>i+1).map(n=>`<option value="${n}" ${String(n)===String(tableNumber)?"selected":""}>Masa ${n}</option>`).join("")}</select><small class="muted">Deneme sürümünde masa manuel seçilebilir. Gerçek QR kodlar masa numarasını otomatik aktarır.</small></div>`}
+    </div>
+    <div class="menu-layout">
+      <nav class="category-rail" aria-label="Menü kategorileri">${cats.map(c=>`<button class="chip ${category===c[0]?"active":""}" data-action="category" data-value="${c[0]}">${c[1]}</button>`).join("")}</nav>
+      <section class="menu-main"><p class="muted">${items.length} seçenek bulundu.</p><div class="grid">${items.map(f=>`
+        <article class="food"><div class="visual">${f.emoji}</div><div class="foodbody"><div class="foodname">${safe(f.name)}</div><p class="fooddesc">${safe(f.description)}</p><div class="nutrients"><div class="nut"><strong>${f.kcal}</strong>kcal</div><div class="nut"><strong>${f.protein} g</strong>Protein</div><div class="nut"><strong>${f.carbs} g</strong>Karbonhidrat</div><div class="nut"><strong>${f.fat} g</strong>Yağ</div></div><p class="muted" style="font-size:12px">${f.grams} g/ml standart porsiyon</p><div class="foodbottom"><span class="price">${money(f.price)}</span><button class="btn" data-action="choose" data-id="${f.id}">İncele →</button></div></div></article>`).join("")}</div></section>
+    </div>`;
+  $("search").addEventListener("input",e=>{query=e.target.value;const pos=e.target.selectionStart;renderMenu();$("search").focus();$("search").setSelectionRange(pos,pos);});
+  const ts=$("tableSelect"); if(ts)ts.addEventListener("change",e=>{tableNumber=e.target.value;renderMenu();});
+}
+
+function renderCart(){
+  if(!cart.length){toast("Sepetiniz henüz boş.");return;}
+  const rows=cart.map(x=>{const f=food(x.id);const v=portionValues(f,x.ratio);return {x,f,v,total:v.price*x.qty};});
+  const total=rows.reduce((a,r)=>a+r.total,0);
+  $("app").innerHTML=`<div class="card"><span class="badge">${safe(getTableLabel())}</span><h2 style="margin-top:10px">🛒 Sepetiniz</h2><p class="muted">Ürünlerinizi ve adetlerini son kez kontrol edin.</p>
+  ${rows.map(r=>`<div class="cart-row"><div><strong>${r.f.emoji} ${safe(r.f.name)}</strong><div class="muted" style="font-size:12px">${r.v.grams} g/ml • ${money(r.v.price)} / adet</div></div><div class="cart-actions"><button class="mini" data-action="cart-qty" data-id="${r.f.id}" data-value="-1">−</button><strong>${r.x.qty}</strong><button class="mini" data-action="cart-qty" data-id="${r.f.id}" data-value="1">+</button><button class="mini" data-action="cancel-order-prompt" aria-label="Siparişi iptal et" title="Siparişi iptal et">✕</button></div></div>`).join("")}
+  <hr><div class="menu-toolbar"><strong>Genel toplam</strong><span class="price">${money(total)}</span></div><div class="actions"><button class="btn secondary" data-action="menu">Menüye dön</button><button class="btn" data-action="checkout">Siparişi tamamla</button></div></div>`;
+}
+
+function showCancelOrderDialog(){
+  closeCancelOrderDialog();
+  const overlay=document.createElement("div");
+  overlay.className="confirm-backdrop";
+  overlay.id="cancelOrderDialog";
+  overlay.setAttribute("role","dialog");
+  overlay.setAttribute("aria-modal","true");
+  overlay.setAttribute("aria-labelledby","cancelOrderTitle");
+  overlay.innerHTML=`<div class="confirm-card"><div class="confirm-icon">🛒</div><h3 id="cancelOrderTitle">Siparişi iptal etmek istiyor musunuz?</h3><p>Onaylarsanız sepetinizdeki tüm ürünler kaldırılacak.</p><div class="confirm-actions"><button class="confirm-no" data-action="cancel-order-no">Hayır</button><button class="confirm-yes" data-action="cancel-order-yes">Evet, iptal et</button></div></div>`;
+  overlay.addEventListener("click",event=>{if(event.target===overlay)closeCancelOrderDialog();});
+  document.body.appendChild(overlay);
+}
+
+function closeCancelOrderDialog(){
+  const dialog=document.getElementById("cancelOrderDialog");
+  if(dialog)dialog.remove();
+}
+
+function chooseFood(id){
+  selected=food(id);
+  chosen=selected;
+  ratio=1;
+  quantity=1;
+  expanded=false;
+  pendingOrder=null;
+  if(selected)navigate(2);
+}
+
+/* ==================================================
+   KİŞİSEL BİLGİLER
+================================================== */
+
+function checkboxes(items,values,name){
+  return items.map(([id,label])=>`
+    <label class="check">
+      <input type="checkbox" name="${name}" value="${id}"
+        ${values.includes(id)?"checked":""}>
+      <span>${safe(label)}</span>
+    </label>
+  `).join("");
+}
+
+function options(items,current){
+  return items.map(([value,label])=>`
+    <option value="${value}"
+      ${current===value?"selected":""}>${label}</option>
+  `).join("");
+}
+
+function renderProfile(){
+  if(!selected){navigate(1);return;}
+
+  $("app").innerHTML=`
+  <div class="card">
+    <span class="badge">Seçtiğiniz Yemek</span>
+    <h2 style="margin-top:12px">
+      ${selected.emoji} ${safe(selected.name)}
+    </h2>
+    <p>${selected.kcal} kcal • ${selected.protein} g protein</p>
+    <button class="btn secondary" data-action="menu">
+      ← Yemeği Değiştir
+    </button>
+  </div>
+
+  <div class="card">
+    <h2>👤 Sizi Tanıyalım</h2>
+    <p class="muted">
+      Bilgilerinizi doldurun. Sağlık durumu ve
+      alerji seçenekleri isteğe bağlıdır.
+    </p>
+
+    <form id="profileForm" novalidate>
+      <div class="two">
+        <div class="field">
+          <label>Adınız veya takma adınız</label>
+          <input name="name" maxlength="60"
+            value="${safe(profile.name)}"
+            placeholder="Adınızı yazın">
+        </div>
+        <div class="field">
+          <label>Yaşınız</label>
+          <input type="number" name="age"
+            min="13" max="100"
+            value="${safe(profile.age)}">
+        </div>
+        <div class="field">
+          <label>Boyunuz (cm)</label>
+          <input type="number" name="height"
+            min="100" max="230"
+            value="${safe(profile.height)}">
+        </div>
+        <div class="field">
+          <label>Kilonuz (kg)</label>
+          <input type="number" name="weight"
+            min="25" max="300" step=".1"
+            value="${safe(profile.weight)}">
+        </div>
+        <div class="field">
+          <label>Hedefiniz</label>
+          <select name="goal">
+            ${options([
+              ["maintain","Kilomu korumak"],
+              ["lose","Kilo vermek"],
+              ["gain","Kilo almak"],
+              ["balanced","Dengeli beslenmek"]
+            ],profile.goal)}
+          </select>
+        </div>
+        <div class="field">
+          <label>Hareket düzeyiniz</label>
+          <select name="activity">
+            ${options([
+              ["low","Az hareketli"],
+              ["moderate","Orta hareketli"],
+              ["high","Çok hareketli"]
+            ],profile.activity)}
+          </select>
+        </div>
+      </div>
+
+      <hr>
+      <h3>🩺 Sağlık Durumunuz</h3>
+      <p class="muted">Varsa işaretleyin.</p>
+      <div class="two">
+        ${checkboxes(CONDITIONS,profile.conditions,"conditions")}
+      </div>
+
+      <hr>
+      <h3>⚠️ Alerjileriniz</h3>
+      <div class="two">
+        ${checkboxes(ALLERGENS,profile.allergies,"allergies")}
+      </div>
+
+      <hr>
+      <h3>❤️ Sevdiğiniz Lezzetler</h3>
+      <div class="two">
+        ${checkboxes(TASTES,profile.likes,"likes")}
+      </div>
+
+      <div class="notice warn">
+        Bu uygulama tıbbi tavsiye vermez.
+        Besin ve alerjen verileri örnektir.
+        Gerçek içerikleri restoran doğrulamalıdır.
+      </div>
+
+      <div id="errorBox" class="notice bad"></div>
+
+      <div class="actions">
+        <button type="button" class="btn secondary"
+          data-action="menu">← Geri</button>
+        <button type="button" class="btn"
+          id="analyzeButton" data-action="analyze">
+          🔍 Yemeğimi Analiz Et →
+        </button>
+      </div>
+    </form>
+  </div>
+  `;
+}
+
+function checked(form,name){
+  return [...form.querySelectorAll(
+    `input[name="${name}"]:checked`
+  )].map(x=>x.value);
+}
+
+function analyzeMyFood(){
+  const form=$("profileForm");
+  if(!form)return;
+
+  const d=new FormData(form);
+  const age=String(d.get("age")??"").trim();
+  const height=String(d.get("height")??"").trim();
+  const weight=String(d.get("weight")??"").trim();
+
+  const next={
+    name:String(d.get("name")||"").trim(),
+    age:age===""?NaN:Number(age),
+    height:height===""?NaN:Number(height),
+    weight:weight===""?NaN:Number(weight),
+    goal:String(d.get("goal")||"maintain"),
+    activity:String(d.get("activity")||"moderate"),
+    conditions:checked(form,"conditions"),
+    allergies:checked(form,"allergies"),
+    likes:checked(form,"likes")
+  };
+
+  let error="";
+
+  if(!next.name)error="Lütfen adınızı girin.";
+  else if(!Number.isFinite(next.age)||next.age<13||next.age>100)
+    error="Lütfen geçerli bir yaş girin.";
+  else if(!Number.isFinite(next.height)||next.height<100||next.height>230)
+    error="Lütfen geçerli bir boy girin.";
+  else if(!Number.isFinite(next.weight)||next.weight<25||next.weight>300)
+    error="Lütfen geçerli bir kilo girin.";
+
+  if(error){
+    $("errorBox").textContent=error;
+    $("errorBox").style.display="block";
+    $("errorBox").scrollIntoView({behavior:"smooth"});
+    return;
+  }
+
+  if(next.conditions.includes("celiac")&&
+     !next.allergies.includes("gluten")){
+    next.allergies.push("gluten");
+  }
+
+  profile=next;
+  chosen=selected;
+  ratio=1;
+  quantity=1;
+  expanded=false;
+  pendingOrder=null;
+  navigate(3);
+}
+
+/* ==================================================
+   BESLENME ANALİZİ
+================================================== */
+
+function analyze(f){
+  const warnings=[];
+  const blocks=[];
+  const positives=[];
+
+  const matched=f.allergens.filter(a=>
+    profile.allergies.includes(a)
+  );
+
+  if(matched.length){
+    blocks.push(
+      "Bildirdiğiniz alerjenlerle eşleşme: "+
+      matched.map(a=>
+        ALLERGENS.find(x=>x[0]===a)?.[1]||a
+      ).join(", ")
+    );
+  }
+
+  if(profile.conditions.includes("diabetes")){
+    if(f.carbs>=60)
+      warnings.push(
+        `${f.carbs} g karbonhidrat içeriyor. `+
+        "Kişisel karbonhidrat planınızla karşılaştırın."
+      );
+    if(f.sugar>=20)
+      warnings.push(
+        `${f.sugar} g toplam şeker içeriyor. `+
+        "Bu değer ilave şekerle aynı değildir."
+      );
+  }
+
+  if(profile.conditions.includes("hypertension")||
+     profile.conditions.includes("cardiac")){
+    if(f.sodium>=600)
+      warnings.push(
+        `${f.sodium} mg sodyum içeriyor. `+
+        "Daha düşük sodyumlu bir seçenek düşünülebilir."
+      );
+  }
+
+  if(profile.conditions.includes("cholesterol")||
+     profile.conditions.includes("cardiac")){
+    if(f.satFat>=8)
+      warnings.push(
+        `${f.satFat} g doymuş yağ içeriyor. `+
+        "Daha düşük doymuş yağlı bir yemek düşünülebilir."
+      );
+  }
+
+  if(profile.conditions.includes("reflux")){
+    if(f.fat>=30)
+      warnings.push(
+        "Yağ miktarı yüksek. Bazı kişilerde "+
+        "reflü belirtilerini artırabilir."
+      );
+    if(f.tags.includes("spicy"))
+      warnings.push(
+        "Baharatlı içerik reflü belirtilerini tetikleyebilir."
+      );
+  }
+
+  if(profile.conditions.includes("kidney")){
+    warnings.push(
+      "Böbrek hastalığında protein, sodyum, "+
+      "potasyum ve fosfor gereksinimleri kişiye özeldir. "+
+      "Bu uygulama tıbbi uygunluk belirleyemez."
+    );
+  }
+
+  if(profile.goal==="lose"&&f.kcal>=650)
+    warnings.push(
+      "Bu yemek enerji bakımından yüksek. "+
+      "Porsiyon ve alternatifleri karşılaştırabilirsiniz."
+    );
+
+  if(f.protein>=25)
+    positives.push(`${f.protein} g protein içeriyor.`);
+
+  if(f.fiber>=7)
+    positives.push(`${f.fiber} g lif içeriyor.`);
+
+  return {
+    warnings,blocks,positives,
+    status:blocks.length?"blocked":
+      warnings.length?"caution":"clear"
+  };
+}
+
+function penalty(f){
+  const a=analyze(f);
+  if(a.status==="blocked")return Infinity;
+
+  let p=a.warnings.length*25;
+
+  if(profile.conditions.includes("diabetes"))
+    p+=f.carbs*.35+f.sugar*.65;
+
+  if(profile.conditions.includes("hypertension")||
+     profile.conditions.includes("cardiac"))
+    p+=f.sodium/40;
+
+  if(profile.conditions.includes("cholesterol")||
+     profile.conditions.includes("cardiac"))
+    p+=f.satFat*3;
+
+  if(profile.conditions.includes("reflux"))
+    p+=f.fat*.45+(f.tags.includes("spicy")?20:0);
+
+  if(profile.goal==="lose")p+=f.kcal/55;
+  if(profile.goal==="gain"&&f.kcal<350)p+=8;
+  if(f.fiber>=7)p-=5;
+
+  return p;
+}
+
+function tasteScore(original,f){
+  let score=0;
+
+  if(original.category===f.category)score+=45;
+
+  score+=original.tags.filter(t=>
+    f.tags.includes(t)
+  ).length*15;
+
+  score+=f.tags.filter(t=>
+    profile.likes.includes(t)
+  ).length*22;
+
+  return score;
+}
+
+function sameGroup(a,b){
+  if(["drink","dessert","side"].includes(a.category))
+    return a.category===b.category;
+
+  return !["drink","dessert","side"].includes(b.category);
+}
+
+function recommendations(original){
+  const base=penalty(original);
+
+  const list=FOODS
+    .filter(f=>f.id!==original.id)
+    .filter(f=>sameGroup(original,f))
+    .filter(f=>analyze(f).status!=="blocked")
+    .map(f=>({
+      item:f,
+      penalty:penalty(f),
+      taste:tasteScore(original,f)
+    }));
+
+  const suitable=list.filter(x=>
+    !Number.isFinite(base)||x.penalty<=base
+  );
+
+  const pool=suitable.length?suitable:list;
+
+  const primary=[...pool].sort((a,b)=>
+    (b.taste*1.5-b.penalty*1.8)-
+    (a.taste*1.5-a.penalty*1.8)
+  )[0]||null;
+
+  const others=list
+    .filter(x=>!primary||x.item.id!==primary.item.id)
+    .sort((a,b)=>a.penalty-b.penalty||b.taste-a.taste);
+
+  return {primary,others};
+}
+
+function calculate(){
+  analysis=analyze(chosen);
+  alternatives=recommendations(chosen);
+}
+
+function portionValues(f,r){
+  return {
+    grams:Math.round(f.grams*r),
+    kcal:Math.round(f.kcal*r),
+    protein:fmt(f.protein*r),
+    carbs:fmt(f.carbs*r),
+    fat:fmt(f.fat*r),
+    sugar:fmt(f.sugar*r),
+    sodium:Math.round(f.sodium*r),
+    satFat:fmt(f.satFat*r),
+    price:fmt(f.price*r)
+  };
+}
+
+function suggestedRatio(f){
+  if(profile.age<18||
+     profile.conditions.includes("kidney"))return 1;
+  if(profile.goal==="lose"&&f.kcal>=600)return .75;
+  if(profile.goal==="gain"&&f.kcal<500)return 1.25;
+  return 1;
+}
+
+function reasons(original,f){
+  const r=[];
+
+  if(f.kcal<original.kcal)
+    r.push(`${original.kcal-f.kcal} kcal daha az enerji`);
+  if(f.carbs<original.carbs)
+    r.push(`${fmt(original.carbs-f.carbs)} g daha az karbonhidrat`);
+  if(f.sodium<original.sodium)
+    r.push(`${original.sodium-f.sodium} mg daha az sodyum`);
+  if(f.satFat<original.satFat)
+    r.push(`${fmt(original.satFat-f.satFat)} g daha az doymuş yağ`);
+  if(f.tags.some(t=>profile.likes.includes(t)))
+    r.push("Sevdiğiniz lezzet grubunda");
+  if(f.category===original.category)
+    r.push("İlk tercihinizle aynı kategoride");
+
+  return r.slice(0,5);
+}
+
+function primaryHTML(original,entry){
+  if(!entry)return `
+    <div class="card">
+      <h2>💚 Size Özel Önerimiz</h2>
+      <p>Uygun alternatif belirlenemedi.</p>
+    </div>
+  `;
+
+  const f=entry.item;
+  const a=analyze(f);
+
+  return `
+  <div class="card" style="border:2px solid #0f766e">
+    <span class="badge">🌟 Size Özel İlk Önerimiz</span>
+    <h2 style="margin-top:12px">${f.emoji} ${safe(f.name)}</h2>
+    <p>${safe(f.description)}</p>
+
+    <div class="notice good">
+      <strong>Neden bu yemeği öneriyoruz?</strong>
+      <p>
+        Bildirdiğiniz sağlık durumu ve sevdiğiniz
+        lezzetler birlikte değerlendirildi.
+        Bu seçenek ilk tercihinize göre daha uygun olabilir.
+      </p>
+      ${reasons(original,f).map(r=>`
+        <p>✓ ${safe(r)}</p>
+      `).join("")}
+    </div>
+
+    <div class="grid">
+      <div class="metric">Enerji<strong>${f.kcal} kcal</strong></div>
+      <div class="metric">Protein<strong>${f.protein} g</strong></div>
+      <div class="metric">Karbonhidrat<strong>${f.carbs} g</strong></div>
+    </div>
+
+    <div class="notice ${a.warnings.length?"warn":"good"}">
+      ${a.warnings.length
+        ?a.warnings.map(w=>`<p>• ${safe(w)}</p>`).join("")
+        :"Tanımlı kurallarda belirgin uyarı yok. Bu, tıbbi güvenlik garantisi değildir."
+      }
+    </div>
+
+    <p class="price">${money(f.price)}</p>
+    <button class="btn full" data-action="alternative"
+      data-id="${f.id}">
+      💚 Önerilen Yemeği Seç
+    </button>
+  </div>
+  `;
+}
+
+function alternativesHTML(items){
+  const visible=expanded?items.slice(0,18):items.slice(0,3);
+
+  return `
+  <div class="card">
+    <h2>🥗 Diğer Alternatif Yemekler</h2>
+    <p class="muted">
+      Burada öncelik, bildirdiğiniz sağlık
+      durumlarına göre daha az uyarı oluşturan
+      seçeneklerdir. Damak tadı ikinci plandadır.
+    </p>
+
+    ${visible.map(x=>{
+      const f=x.item;
+      const a=analyze(f);
+      return `
+      <div class="alt">
+        <div class="altHead">
+          <div class="altEmoji">${f.emoji}</div>
+          <div>
+            <strong>${safe(f.name)}</strong>
+            <p class="muted">${safe(f.description)}</p>
+          </div>
+        </div>
+
+        <div class="two">
+          <div class="metric">Enerji<strong>${f.kcal} kcal</strong></div>
+          <div class="metric">Karbonhidrat<strong>${f.carbs} g</strong></div>
+          <div class="metric">Sodyum<strong>${f.sodium} mg</strong></div>
+          <div class="metric">Doymuş yağ<strong>${f.satFat} g</strong></div>
+        </div>
+
+        <div class="notice ${a.warnings.length?"warn":"good"}">
+          ${a.warnings.length
+            ?`${a.warnings.length} dikkat noktası var.`
+            :"Tanımlı kurallarda belirgin uyarı yok."
+          }
+        </div>
+
+        <p class="price">${money(f.price)}</p>
+        <button class="btn outline full"
+          data-action="alternative" data-id="${f.id}">
+          Bu Alternatifi Seç
+        </button>
+      </div>
+      `;
+    }).join("")}
+
+    ${items.length>3?`
+      <button class="btn secondary full"
+        data-action="expand">
+        ${expanded
+          ?"Daha Az Alternatif Göster"
+          :"Daha Fazla Sağlıklı Alternatif Göster"}
+      </button>
+    `:""}
+  </div>
+  `;
+}
+
+function foodAdvice(f){
+  const tips=[];
+
+  if(f.protein>=25)tips.push("Protein içeriği yüksektir.");
+  if(f.fiber>=7)tips.push("Lif alımına katkı sağlayabilir.");
+  if(f.carbs>=65)tips.push("Karbonhidrat miktarını diğer öğünlerle karşılaştırın.");
+  if(f.sodium>=900)tips.push("Sodyum içeriği yüksektir.");
+  if(f.satFat>=10)tips.push("Doymuş yağ miktarı yüksektir.");
+  if(f.sugar>=25)tips.push("Toplam şeker miktarı yüksektir.");
+  if(profile.goal==="lose")
+    tips.push("Kilo yönetiminde günlük toplam enerji dengesi önemlidir.");
+  if(profile.goal==="gain")
+    tips.push("Kilo alma hedefinde günlük toplam enerji alımı önemlidir.");
+
+  if(!tips.length)
+    tips.push("Bu yemeği günlük beslenme düzeninizle birlikte değerlendirin.");
+
+  return tips.map(t=>`<p>• ${safe(t)}</p>`).join("");
+}
+
+/* ==================================================
+   ANALİZ EKRANI
+================================================== */
+
+function renderAnalysis(){
+  if(!chosen||!profile.name){
+    navigate(chosen?2:1);
+    return;
+  }
+
+  calculate();
+
+  const f=chosen;
+  const a=analysis;
+  const v=portionValues(f,ratio);
+  const suggested=suggestedRatio(f);
+  const warnings=a.status!=="clear";
+
+  $("app").innerHTML=`
+
+  <div class="card">
+    <span class="badge">Kişisel Beslenme Analizi</span>
+    <h2 style="margin-top:12px">
+      ${safe(profile.name)}, yemeğinizi değerlendirdik.
+    </h2>
+
+    <div class="notice ${
+      a.status==="blocked"?"bad":
+      a.status==="caution"?"warn":"good"
+    }">
+      <h3>${
+        a.status==="blocked"
+        ?"⛔ Önemli Alerjen Uyarısı":
+        a.status==="caution"
+        ?"⚠️ Bu Yemekte Dikkat Edilecek Noktalar":
+        "✅ Belirgin Beslenme Uyarısı Yok"
+      }</h3>
+
+      ${a.blocks.map(w=>`<p>⛔ ${safe(w)}</p>`).join("")}
+      ${a.warnings.map(w=>`<p>• ${safe(w)}</p>`).join("")}
+
+      ${warnings
+        ?"<p>Aşağıda size özel yemek önerileri bulunuyor.</p>"
+        :"<p>Tanımlı kurallarda belirgin uyarı yok. Bu, tıbbi güvenlik garantisi değildir.</p>"
+      }
+    </div>
+  </div>
+
+  ${warnings?primaryHTML(f,alternatives.primary):""}
+
+  ${warnings
+    ?alternativesHTML(alternatives.others)
+    :`
+      <div class="card">
+        <h2>💚 Başka Yemek İster misiniz?</h2>
+        <button class="btn outline" data-action="expand">
+          ${expanded?"Alternatifleri Gizle":"Alternatifleri Göster"}
+        </button>
+      </div>
+      ${expanded?alternativesHTML(alternatives.others):""}
+    `
+  }
+
+  <div class="card">
+    <span class="badge">Şu Anda Seçili Yemeğiniz</span>
+    <h2 style="margin-top:12px">
+      ${f.emoji} ${safe(f.name)}
+    </h2>
+    <p>${safe(f.description)}</p>
+
+    ${selected.id!==f.id?`
+      <div class="notice good">
+        İlk seçiminiz: ${safe(selected.name)}<br>
+        Şimdiki seçiminiz: <strong>${safe(f.name)}</strong>
+      </div>
+    `:""}
+
+    <h3>📊 Besin Değerleri</h3>
+    <div class="grid">
+      ${[
+        ["Enerji",v.kcal+" kcal"],
+        ["Protein",v.protein+" g"],
+        ["Karbonhidrat",v.carbs+" g"],
+        ["Yağ",v.fat+" g"],
+        ["Şeker",v.sugar+" g"],
+        ["Sodyum",v.sodium+" mg"]
+      ].map(x=>`
+        <div class="metric">
+          ${x[0]}<strong>${x[1]}</strong>
+        </div>
+      `).join("")}
+    </div>
+
+    <h3>🩺 Bu Yemeği Tüketirseniz</h3>
+    <div class="notice">${foodAdvice(f)}</div><button class="btn outline" data-action="speak" data-id="${f.id}">🔊 Bilgilendirmeyi Sesli Dinle</button>
+
+    ${a.positives.length?`
+      <div class="notice good">
+        <strong>Olumlu Besin Özellikleri</strong>
+        ${a.positives.map(t=>`<p>✓ ${safe(t)}</p>`).join("")}
+      </div>
+    `:""}
+
+    <h3>⚖️ Porsiyonunuzu Seçin</h3>
+    <p class="muted">
+      Porsiyon değişince besin değerlerini karşılaştırın.
+    </p>
+
+    <div class="field">
+      <select id="portionSelect">
+        ${[
+          [.5,"Yarım porsiyon (%50)"],
+          [.75,"Küçük porsiyon (%75)"],
+          [1,"Standart porsiyon (%100)"],
+          [1.25,"Büyük porsiyon (%125)"]
+        ].map(x=>`
+          <option value="${x[0]}"
+            ${ratio===x[0]?"selected":""}>${x[1]}</option>
+        `).join("")}
+      </select>
+    </div>
+
+    ${suggested!==1?`
+      <div class="notice good">
+        <strong>💡 Örnek Porsiyon</strong>
+        <p>
+          ${Math.round(f.grams*suggested)} g/ml,
+          yaklaşık ${Math.round(f.kcal*suggested)} kcal.
+        </p>
+        <p class="muted">
+          Bu, tıbbi porsiyon önerisi değil,
+          örnek bir karşılaştırmadır.
+        </p>
+        <button class="btn outline" data-action="ratio"
+          data-value="${suggested}">
+          Bu Porsiyonu Seç
+        </button>
+      </div>
+    `:""}
+
+    <div class="metric">
+      Seçtiğiniz Miktar
+      <strong>${v.grams} g/ml</strong>
+      ${v.kcal} kcal • ${money(v.price)}
+    </div>
+
+    <h3>🔎 Porsiyon Karşılaştırması</h3>
+
+    <div class="compare">
+      <div>
+        <strong>Standart</strong>
+        <p>${f.grams} g/ml</p>
+        <p>${f.kcal} kcal</p>
+        <p>${f.protein} g protein</p>
+        <p>${f.carbs} g karbonhidrat</p>
+        <p>${f.fat} g yağ</p>
+        <p>${f.sodium} mg sodyum</p>
+      </div>
+      <div>
+        <strong>Seçtiğiniz</strong>
+        <p>${v.grams} g/ml</p>
+        <p>${v.kcal} kcal</p>
+        <p>${v.protein} g protein</p>
+        <p>${v.carbs} g karbonhidrat</p>
+        <p>${v.fat} g yağ</p>
+        <p>${v.sodium} mg sodyum</p>
+      </div>
+    </div>
+
+    <div class="notice warn">
+      Porsiyon küçültmek alerjenleri ortadan kaldırmaz.
+      Gerçek porsiyon seçenekleri restoran tarafından
+      doğrulanmalıdır.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🛒 Kararınız Nedir?</h2>
+    <p>Yemek: <strong>${safe(f.name)}</strong></p>
+    <p>Porsiyon: <strong>${v.grams} g/ml</strong></p>
+    <p class="price">${money(v.price)}</p>
+
+    ${a.status==="blocked"?`
+      <div class="notice bad">
+        Bildirdiğiniz alerjen eşleşmesi nedeniyle
+        bu yemek siparişe kapalıdır.
+      </div>
+    `:`
+      ${a.status==="caution"?`
+        <div class="notice warn">
+          Bu yemekte dikkat edilmesi gereken noktalar var.
+        </div>
+      `:""}
+
+      <button class="btn full" data-action="proceed">
+        🛒 Sepete Ekle
+      </button>
+    `}
+
+    <div class="actions">
+      <button class="btn secondary" data-action="menu">
+        Başka Yemek Seç
+      </button>
+      <button class="btn outline" data-action="profile">
+        Bilgilerimi Değiştir
+      </button>
+    </div>
+
+    ${selected.id!==f.id?`
+      <button class="btn secondary full"
+        style="margin-top:12px"
+        data-action="alternative" data-id="${selected.id}">
+        İlk Seçtiğim Yemeğe Dön
+      </button>
+    `:""}
+  </div>
+  `;
+}
+
+function chooseAlternative(id){
+  const next=food(id);
+  if(!next)return;
+  chosen=next;
+  ratio=1;
+  expanded=false;
+  pendingOrder=null;
+  renderAnalysis();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ==================================================
+   SİPARİŞ EKRANI
+================================================== */
+
+function proceedOrder(){
+  calculate();
+  if(analysis.status==="blocked"){toast("Alerjen uyarısı nedeniyle bu yemek sepete eklenemiyor.");return;}
+  const existing=cart.find(x=>x.id===chosen.id&&x.ratio===ratio);
+  if(existing)existing.qty+=1; else cart.push({id:chosen.id,ratio,qty:1});
+  toast(chosen.name+" sepete eklendi.");
+  pendingOrder=null;
+  page=1; category="all"; query=""; renderMenu(); window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function renderOrder(){
+  if(!cart.length){navigate(1);toast("Önce sepetinize ürün ekleyin.");return;}
+  const rows=cart.map(x=>{const f=food(x.id),v=portionValues(f,x.ratio);return {x,f,v,total:v.price*x.qty};});
+  const total=rows.reduce((a,r)=>a+r.total,0);
+  const count=rows.reduce((a,r)=>a+r.x.qty,0);
+  $("app").innerHTML=`<div class="card"><span class="badge">${safe(getTableLabel())}</span><h2 style="margin-top:10px">Siparişinizi Tamamlayın</h2>
+    ${rows.map(r=>`<div class="cart-row"><div><strong>${r.f.emoji} ${safe(r.f.name)}</strong><div class="muted" style="font-size:12px">${r.x.qty} adet • ${r.v.grams} g/ml / porsiyon</div></div><strong>${money(r.total)}</strong></div>`).join("")}
+    <hr><div class="menu-toolbar"><strong>${count} ürün</strong><span class="price">${money(total)}</span></div>
+    <div class="notice">Siparişiniz onaylandığında restoranın Google E-Tablosuna gönderilecektir. Kişisel beslenme profili bilgileri sipariş kaydına eklenmez.</div>
+    <label class="check"><input type="checkbox" id="finalConfirm"><span>Ürünleri, adetleri, toplam tutarı ve beslenme uyarılarını inceledim. Siparişi onaylıyorum.</span></label>
+    <div id="orderError" class="notice bad" style="display:none"></div>
+    <div class="actions"><button class="btn secondary" data-action="show-cart">Sepete dön</button><button class="btn" id="sendButton" data-action="send-order">Siparişi Onayla</button></div>
+  </div>`;
+}
+
+/* ==================================================
+   GOOGLE SHEETS SİPARİŞ GÖNDERME
+================================================== */
+
+function makeOrderId(){
+  if(window.crypto&&crypto.randomUUID){
+    return crypto.randomUUID();
+  }
+
+  if(window.crypto&&crypto.getRandomValues){
+    const bytes=new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    return [...bytes].map(x=>
+      x.toString(16).padStart(2,"0")
+    ).join("");
+  }
+
+  throw new Error(
+    "Güvenli sipariş kimliği oluşturulamadı."
+  );
+}
+
+/*
+Google Apps Script'e POST yapılır.
+
+no-cors nedeniyle POST yanıtı okunamaz.
+Bu yüzden siparişin gerçekten kaydedildiği
+ayrıca GET doğrulamasıyla kontrol edilir.
+
+Doğrulama, Apps Script'teki doGet fonksiyonunun
+yayımlanmış olmasını gerektirir.
+*/
+
+function verifyOrder(id){
+  return new Promise((resolve,reject)=>{
+    const callback=
+      "orderCheck_"+Math.random().toString(36).slice(2);
+
+    const script=document.createElement("script");
+    let finished=false;
+    let timer;
+
+    function cleanup(){
+      if(finished)return;
+      finished=true;
+      clearTimeout(timer);
+      delete window[callback];
+      script.remove();
+    }
+
+    window[callback]=function(result){
+      cleanup();
+      resolve(result&&result.found===true);
+    };
+
+    script.onerror=function(){
+      cleanup();
+      reject(new Error("Doğrulama bağlantısı kurulamadı."));
+    };
+
+    timer=setTimeout(()=>{
+      cleanup();
+      reject(new Error("Doğrulama zaman aşımı."));
+    },12000);
+
+    script.src=ORDER_API+
+      "?id="+encodeURIComponent(id)+
+      "&callback="+encodeURIComponent(callback)+
+      "&t="+Date.now();
+
+    document.head.appendChild(script);
+  });
+}
+
+async function waitForOrder(id){
+  for(let attempt=0;attempt<5;attempt++){
+    await new Promise(resolve=>setTimeout(resolve,1500));
+
+    try{
+      if(await verifyOrder(id))return true;
+    }catch(error){
+      // Geçici doğrulama hatasında tekrar dene.
+    }
+  }
+  return false;
+}
+
+function showOrderError(message){
+  const el=$("orderError");
+
+  if(el){
+    el.textContent=message;
+    el.style.display="block";
+  }
+
+  toast(message);
+}
+
+async function confirmOrder(){
+  if(sending||orderFinished)return;
+
+  const confirm=$("finalConfirm");
+
+  if(!confirm||!confirm.checked){
+    showOrderError("Lütfen siparişi onaylayın.");
+    return;
+  }
+
+  if(!cart.length){
+    showOrderError("Sepetiniz boş. Önce menüden ürün ekleyin.");
+    return;
+  }
+
+  if(!pendingOrder){
+    try{
+      const items=cart.map(x=>{const f=food(x.id),pv=portionValues(f,x.ratio);return {id:f.id,yemek:f.name,porsiyon:x.ratio,miktar:pv.grams,adet:x.qty,birimFiyat:pv.price,fiyat:Number((pv.price*x.qty).toFixed(2))};});
+      const total=items.reduce((sum,x)=>sum+x.fiyat,0);
+      pendingOrder={id:makeOrderId(),masa:getTableLabel(),yemek:items.map(x=>x.yemek+" x"+x.adet).join("; "),porsiyon:1,miktar:items.reduce((sum,x)=>sum+x.miktar*x.adet,0),adet:items.reduce((sum,x)=>sum+x.adet,0),fiyat:Number(total.toFixed(2)),items};
+    }catch(error){
+      showOrderError(error.message);
+      return;
+    }
+  }
+
+  const order=pendingOrder;
+  sending=true;
+
+  const button=$("sendButton");
+
+  if(button){
+    button.disabled=true;
+    button.textContent="Sipariş gönderiliyor...";
+  }
+
+  try{
+    /*
+    Önce aynı sipariş daha önce kaydedilmiş mi
+    diye bakılır. Böylece belirsiz bağlantı
+    hatasından sonra tekrar denemede aynı
+    sipariş kimliği kullanılır.
+    */
+
+    let confirmed=false;
+
+    try{
+      confirmed=await verifyOrder(order.id);
+    }catch(error){
+      // İlk kontrolde erişim sorunu olabilir.
+    }
+
+    if(!confirmed){
+      await fetch(ORDER_API,{
+        method:"POST",
+        mode:"no-cors",
+        headers:{
+          "Content-Type":"text/plain;charset=utf-8"
+        },
+        body:JSON.stringify(order)
+      });
+
+      confirmed=await waitForOrder(order.id);
+    }
+
+    if(!confirmed){
+      throw new Error(
+        "Sipariş kaydı doğrulanamadı. Lütfen bağlantıyı kontrol edip yeniden deneyin."
+      );
+    }
+
+    orderFinished=true;
+    showSuccess(order);
+
+  }catch(error){
+    showOrderError(error.message);
+
+    const retry=$("sendButton");
+
+    if(retry){
+      retry.disabled=false;
+      retry.textContent="Siparişi Tekrar Kontrol Et / Gönder";
+    }
+  }finally{
+    sending=false;
+  }
+}
+
+function showSuccess(order){
+  cart=[];
+  $("app").innerHTML=`
+  <div class="card" style="text-align:center">
+    <div style="font-size:75px">✅</div>
+
+    <h2>Siparişiniz Alınmıştır!</h2>
+
+    <div class="notice good">
+      Siparişiniz restoranın Google
+      E-Tablosuna kaydedildi.
+    </div>
+
+    <p><strong>${safe(order.masa)}</strong></p>
+    <div class="notice">${(order.items||[]).map(x=>`<p>${safe(x.yemek)} × ${x.adet} — ${money(x.fiyat)}</p>`).join("")}</div>
+    <h2>${money(order.fiyat)}</h2>
+
+    <p class="muted">
+      Sipariş numarası:
+      ${safe(order.id.slice(0,8))}
+    </p>
+
+    <button class="btn full" data-action="restart">
+      Yeni Sipariş Oluştur
+    </button>
+  </div>
+  `;
+
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ==================================================
+   YENİ SİPARİŞ
+================================================== */
+
+function restart(){
+  profile=emptyProfile();
+  selected=null;
+  chosen=null;
+  ratio=1;
+  quantity=1;
+  category="all";
+  query="";
+  analysis=null;
+  alternatives=null;
+  expanded=false;
+  pendingOrder=null;
+  sending=false;
+  orderFinished=false;
+  cart=[];
+  navigate(1);
+}
+
+/* ==================================================
+   TÜM BUTONLAR İÇİN TEK OLAY SİSTEMİ
+================================================== */
+
+document.addEventListener("click",event=>{
+  const button=event.target.closest("[data-action]");
+  if(!button||button.disabled)return;
+
+  const action=button.dataset.action;
+  const id=button.dataset.id;
+
+  switch(action){
+    case "category":
+      category=button.dataset.value;
+      renderMenu();
+      break;
+
+    case "show-cart":
+      renderCart();
+      break;
+
+    case "cart-qty": {
+      const item=cart.find(x=>x.id===Number(id));
+      if(item){item.qty+=Number(button.dataset.value);if(item.qty<=0)cart=cart.filter(x=>x.id!==Number(id));}
+      renderCart();
+      break;
+    }
+
+    case "cancel-order-prompt":
+      showCancelOrderDialog();
+      break;
+
+    case "cancel-order-yes":
+      cart=[];
+      closeCancelOrderDialog();
+      renderMenu();
+      toast("Sipariş iptal edildi. Sepetiniz temizlendi.");
+      break;
+
+    case "cancel-order-no":
+      closeCancelOrderDialog();
+      break;
+
+    case "checkout":
+      if(cart.length)navigate(4); else toast("Sepetiniz boş.");
+      break;
+
+    case "speak": {
+      const f=food(id);
+      if(f && "speechSynthesis" in window){speechSynthesis.cancel();const msg=new SpeechSynthesisUtterance(`${f.name}. ${f.description}. ${f.kcal} kilokalori. ${f.protein} gram protein. ${f.carbs} gram karbonhidrat. ${f.fat} gram yağ.`);msg.lang="tr-TR";speechSynthesis.speak(msg);} else toast("Bu cihazda sesli okuma desteklenmiyor.");
+      break;
+    }
+
+    case "choose":
+      chooseFood(id);
+      break;
+
+    case "menu":
+      navigate(1);
+      break;
+
+    case "profile":
+      navigate(2);
+      break;
+
+    case "analyze":
+      analyzeMyFood();
+      break;
+
+    case "alternative":
+      chooseAlternative(id);
+      break;
+
+    case "expand":
+      expanded=!expanded;
+      renderAnalysis();
+      break;
+
+    case "ratio":
+      ratio=Number(button.dataset.value);
+      renderAnalysis();
+      break;
+
+    case "proceed":
+      proceedOrder();
+      break;
+
+    case "back-analysis":
+      if(!sending)navigate(3);
+      break;
+
+    case "send-order":
+      confirmOrder();
+      break;
+
+    case "restart":
+      restart();
+      break;
+  }
+});
+
+document.addEventListener("change",event=>{
+  if(event.target.id==="portionSelect"){
+    ratio=Number(event.target.value);
+    renderAnalysis();
+  }
+
+  if(event.target.id==="quantitySelect"){
+    quantity=Number(event.target.value);
+    pendingOrder=null;
+    renderOrder();
+  }
+});
+
+/* ==================================================
+   BAŞLAT
+================================================== */
+
+render();
+
+</script>
+</body>
+</html>
